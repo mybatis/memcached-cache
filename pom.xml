@@ -129,6 +129,60 @@
         </plugins>
       </build>
     </profile>
+
+    <profile>
+      <id>windows-memcached</id>
+      <activation>
+        <os>
+          <family>Windows</family>
+        </os>
+      </activation>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.codehaus.mojo</groupId>
+            <artifactId>exec-maven-plugin</artifactId>
+            <version>3.5.0</version>
+            <executions>
+              <execution>
+                <id>start-memcached</id>
+                <goals>
+                  <goal>exec</goal>
+                </goals>
+                <phase>process-test-classes</phase>
+                <configuration>
+                  <executable>powershell.exe</executable>
+                  <arguments>
+                    <argument>-NoProfile</argument>
+                    <argument>-ExecutionPolicy</argument>
+                    <argument>Bypass</argument>
+                    <argument>-File</argument>
+                    <argument>${project.basedir}/src/test/scripts/start-memcached.ps1</argument>
+                  </arguments>
+                </configuration>
+              </execution>
+              <execution>
+                <id>stop-memcached</id>
+                <goals>
+                  <goal>exec</goal>
+                </goals>
+                <phase>verify</phase>
+                <configuration>
+                  <executable>powershell.exe</executable>
+                  <arguments>
+                    <argument>-NoProfile</argument>
+                    <argument>-ExecutionPolicy</argument>
+                    <argument>Bypass</argument>
+                    <argument>-Command</argument>
+                    <argument>Get-Process memcached -ErrorAction SilentlyContinue | Stop-Process -Force</argument>
+                  </arguments>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
   </profiles>
 
 </project>

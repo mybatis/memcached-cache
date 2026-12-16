@@ -35,28 +35,11 @@ jobs:
         run: |
           brew install memcached
           memcached -d
-      - name: Install memcached (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $tag = '1.6.41'
-          $base = "https://raw.githubusercontent.com/nono303/memcached/$tag/libevent-2.1/x64"
-          $dir = 'C:\memcached'
-          New-Item -ItemType Directory -Path $dir -Force | Out-Null
-          @(
-            'memcached.exe', 'cygwin1.dll', 'cygcrypto-3.dll', 'cygssl-3.dll', 'cygz.dll',
-            'cygevent-2-1-7.dll', 'cygevent_core-2-1-7.dll', 'cygevent_extra-2-1-7.dll',
-            'cygevent_openssl-2-1-7.dll', 'cygevent_pthreads-2-1-7.dll'
-          ) | ForEach-Object {
-            Invoke-WebRequest -Uri "$base/$_" -OutFile "$dir\$_" -UseBasicParsing
-          }
-          Start-Process -FilePath "$dir\memcached.exe" -WorkingDirectory $dir -WindowStyle Hidden
-          Start-Sleep -Seconds 2
       - name: Setup Java ${{ matrix.java }} ${{ matrix.distribution }}
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           cache: ${{ matrix.cache }}
           distribution: ${{ matrix.distribution }}
           java-version: ${{ matrix.java }}
-      - name: Test with Maven
-        run: ./mvnw test --batch-mode --no-transfer-progress --show-version -D"license.skip=true"
+      - name: Test with Maven (verify to stop memcached on windows node)
+        run: ./mvnw verify --batch-mode --no-transfer-progress --show-version -D"license.skip=true"
